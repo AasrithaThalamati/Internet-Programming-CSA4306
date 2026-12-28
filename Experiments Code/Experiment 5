@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyBook - Online Flight Reservation</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #102b4e;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 27px;
+        }
+
+        header span {
+            color: #bfdbfe;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 18px;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #12345a, #3478b9);
+            color: white;
+            padding: 35px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .hero h2 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .panel,
+        .flight-card,
+        .ticket-card {
+            background: white;
+            border: 1px solid #dbe3ec;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 18px 0;
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr) auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .secondary {
+            background: #e2e8f0;
+            color: #1e3a5f;
+        }
+
+        .secondary:hover {
+            background: #cbd5e1;
+        }
+
+        .danger {
+            background: #dc2626;
+        }
+
+        .danger:hover {
+            background: #b91c1c;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 22px 0;
+        }
+
+        .tabs button {
+            width: auto;
+            padding: 12px 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .flight-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .flight-top h3 {
+            margin-bottom: 10px;
+        }
+
+        .flight-price {
+            color: #1d4ed8;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .muted {
+            color: #64748b;
+            margin: 8px 0;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .ticket-card {
+            border: 2px dashed #60a5fa;
+            background: #f8fbff;
+        }
+
+        .ticket-card h3 {
+            margin-bottom: 12px;
+        }
+
+        .ticket-card p {
+            margin: 9px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #eff6ff;
+        }
+
+        .admin-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .feedback-item {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .message {
+            padding: 12px;
+            background: #ecfdf5;
+            color: #166534;
+            border-radius: 7px;
+            margin-top: 12px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media(max-width: 750px) {
+            .search-form {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .admin-form {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .hero h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>✈ SkyBook</h1>
+        <span>Online Flight Reservation System</span>
+    </header>
+
+    <div class="container">
+
+        <div class="hero">
+            <h2>Discover Your Next Destination</h2>
+            <p>Search flights, compare fares and book your journey easily.</p>
+        </div>
+
+        <!-- FLIGHT SEARCH -->
+
+        <div class="panel">
+            <h2>Search Flights</h2>
+            <br>
+
+            <div class="search-form">
+
+                <div>
+                    <label for="from">From</label>
+                    <input type="text" id="from" value="Chennai">
+                </div>
+
+                <div>
+                    <label for="to">To</label>
+                    <input type="text" id="to" value="Delhi">
+                </div>
+
+                <div>
+                    <label for="travelDate">Travel Date</label>
+                    <input type="date" id="travelDate">
+                </div>
+
+                <div>
+                    <label for="cabin">Cabin Class</label>
+                    <select id="cabin">
+                        <option value="Economy">Economy</option>
+                        <option value="Business">Business</option>
+                        <option value="First">First Class</option>
+                    </select>
+                </div>
+
+                <button onclick="searchFlights()">Search</button>
+
+            </div>
+
+            <p id="searchMessage" class="muted"></p>
+        </div>
+
+        <!-- NAVIGATION -->
+
+        <div class="tabs">
+            <button class="secondary" onclick="showSection('flights')">
+                Flights
+            </button>
+
+            <button class="secondary" onclick="showSection('tickets')">
+                My Tickets
+            </button>
+
+            <button class="secondary" onclick="showSection('admin')">
+                Admin Panel
+            </button>
+
+            <button class="secondary" onclick="showSection('feedback')">
+                Feedback
+            </button>
+        </div>
+
+        <!-- FLIGHT RESULTS -->
+
+        <section id="flights">
+            <h2>Available Flights</h2>
+            <div id="flightList"></div>
+        </section>
+
+        <!-- CUSTOMER TICKETS -->
+
+        <section id="tickets" class="hidden">
+            <div class="panel">
+                <h2>My Bookings</h2>
+                <div id="ticketList"></div>
+            </div>
+        </section>
+
+        <!-- ADMIN PANEL -->
+
+        <section id="admin" class="hidden">
+            <div class="panel">
+
+                <h2>Administrator Dashboard</h2>
+                <p class="muted">Manage flights, fares and seat availability.</p>
+
+                <div id="adminList"></div>
+
+                <h3 style="margin-top:25px;">Add New Flight</h3>
+
+                <div class="admin-form">
+
+                    <div>
+                        <label for="airline">Airline Name</label>
+                        <input type="text" id="airline" placeholder="Airline">
+                    </div>
+
+                    <div>
+                        <label for="flightNumber">Flight Number</label>
+                        <input type="text" id="flightNumber" placeholder="Flight number">
+                    </div>
+
+                    <div>
+                        <label for="newFrom">Origin</label>
+                        <input type="text" id="newFrom" placeholder="Origin city">
+                    </div>
+
+                    <div>
+                        <label for="newTo">Destination</label>
+                        <input type="text" id="newTo" placeholder="Destination city">
+                    </div>
+
+                    <div>
+                        <label for="departure">Departure Time</label>
+                        <input type="time" id="departure">
+                    </div>
+
+                    <div>
+                        <label for="arrival">Arrival Time</label>
+                        <input type="time" id="arrival">
+                    </div>
+
+                    <div>
+                        <label for="fare">Base Fare (₹)</label>
+                        <input type="number" id="fare" min="1">
+                    </div>
+
+                    <div>
+                        <label for="seats">Available Seats</label>
+                        <input type="number" id="seats" min="1">
+                    </div>
+
+                </div>
+
+                <br>
+                <button onclick="addFlight()">Add Flight</button>
+
+            </div>
+        </section>
+
+        <!-- CUSTOMER FEEDBACK -->
+
+        <section id="feedback" class="hidden">
+            <div class="panel">
+
+                <h2>Customer Feedback</h2>
+                <br>
+
+                <label for="feedbackName">Your Name</label>
+                <input type="text" id="feedbackName" placeholder="Enter your name">
+
+                <br><br>
+
+                <label for="feedbackText">Your Feedback</label>
+                <input type="text" id="feedbackText" placeholder="Write your feedback">
+
+                <br><br>
+
+                <button onclick="submitFeedback()">Submit Feedback</button>
+
+                <h3 style="margin-top:25px;">Customer Reviews</h3>
+                <div id="feedbackList"></div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        SkyBook Flight Reservation System | Internet Programming Lab
+    </footer>
+
+    <script>
+
+        // ==========================================
+        // 1. INITIAL FLIGHT DATA
+        // ==========================================
+
+        const defaultFlights = [
+            {
+                id: 1,
+                airline: "SkyWays",
+                number: "SK201",
+                from: "Chennai",
+                to: "Delhi",
+                departure: "06:30",
+                arrival: "09:25",
+                fare: 5400,
+                seats: 35
+            },
+            {
+                id: 2,
+                airline: "SkyWays",
+                number: "SK315",
+                from: "Chennai",
+                to: "Mumbai",
+                departure: "10:15",
+                arrival: "12:20",
+                fare: 4200,
+                seats: 28
+            },
+            {
+                id: 3,
+                airline: "AeroVista",
+                number: "AV420",
+                from: "Bengaluru",
+                to: "Chennai",
+                departure: "18:45",
+                arrival: "19:50",
+                fare: 3600,
+                seats: 22
+            },
+            {
+                id: 4,
+                airline: "AirConnect",
+                number: "AC501",
+                from: "Delhi",
+                to: "Mumbai",
+                departure: "08:00",
+                arrival: "10:15",
+                fare: 4800,
+                seats: 30
+            }
+        ];
+
+        // ==========================================
+        // 2. LOAD DATA FROM LOCAL STORAGE
+        // ==========================================
+
+        function loadData(key, fallback) {
+            try {
+                const stored = localStorage.getItem(key);
+                return stored ? JSON.parse(stored) : fallback;
+            } catch (error) {
+                console.error("Could not load " + key, error);
+                return fallback;
+            }
+        }
+
+        let flights = loadData("skybookFlights", defaultFlights);
+        let bookings = loadData("skybookBookings", []);
+        let feedbacks = loadData("skybookFeedback", []);
+
+        const $ = id => document.getElementById(id);
+
+        function saveData() {
+            localStorage.setItem("skybookFlights", JSON.stringify(flights));
+            localStorage.setItem("skybookBookings", JSON.stringify(bookings));
+            localStorage.setItem("skybookFeedback", JSON.stringify(feedbacks));
+        }
+
+        // ==========================================
+        // 3. DATE INITIALIZATION
+        // ==========================================
+
+        const today = new Date();
+        today.setDate(today.getDate() + 1);
+
+        const minDate = today.toISOString().split("T")[0];
+
+        $("travelDate").min = minDate;
+        $("travelDate").value = minDate;
+
+        // ==========================================
+        // 4. SAFE HTML DISPLAY
+        // ==========================================
+
+        function escapeHTML(value) {
+            return String(value).replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+        }
+
+        // ==========================================
+        // 5. CABIN FARE CALCULATION
+        // ==========================================
+
+        function calculateFare(flight, cabin) {
+
+            const multiplier = {
+                Economy: 1,
+                Business: 2.4,
+                First: 4
+            };
+
+            return Math.round(
+                flight.fare * multiplier[cabin]
+            );
+        }
+
+        // ==========================================
+        // 6. SEARCH FLIGHTS
+        // ==========================================
+
+        function searchFlights() {
+
+            const from = $("from").value.trim();
+            const to = $("to").value.trim();
+            const date = $("travelDate").value;
+
+            if (!from || !to || !date) {
+                alert("Please enter all search details.");
+                return;
+            }
+
+            if (from.toLowerCase() === to.toLowerCase()) {
+                alert("Origin and destination cannot be the same.");
+                return;
+            }
+
+            if (date < minDate) {
+                alert("Please select a future travel date.");
+                return;
+            }
+
+            showSection("flights");
+
+            $("searchMessage").textContent =
+                "Showing flights from " + from + " to " + to +
+                " on " + date;
+
+            displayFlights();
+        }
+
+        // ==========================================
+        // 7. DISPLAY AVAILABLE FLIGHTS
+        // ==========================================
+
+        function displayFlights() {
+
+            const from = $("from").value.trim().toLowerCase();
+            const to = $("to").value.trim().toLowerCase();
+            const cabin = $("cabin").value;
+
+            const availableFlights = flights.filter(flight =>
+                flight.from.toLowerCase() === from &&
+                flight.to.toLowerCase() === to
+            );
+
+            if (availableFlights.length === 0) {
+
+                $("flightList").innerHTML =
+                    "<div class='panel'>No flights available for this route. Try Chennai to Delhi, Chennai to Mumbai or Bengaluru to Chennai.</div>";
+
+                return;
+            }
+
+            $("flightList").innerHTML = availableFlights.map(flight => {
+
+                const fare = calculateFare(flight, cabin);
+
+                return `
+            <div class="flight-card">
+
+                <div class="flight-top">
+
+                    <div>
+                        <h3>${escapeHTML(flight.airline)}
+                            - ${escapeHTML(flight.number)}</h3>
+
+                        <p class="muted">
+                            ${escapeHTML(flight.from)}
+                            → ${escapeHTML(flight.to)}
+                        </p>
+
+                        <p>
+                            Departure:
+                            <b>${escapeHTML(flight.departure)}</b>
+                            &nbsp; | &nbsp;
+                            Arrival:
+                            <b>${escapeHTML(flight.arrival)}</b>
+                        </p>
+                    </div>
+
+                    <div>
+                        <span class="badge">${escapeHTML(cabin)}</span>
+
+                        <p class="flight-price">
+                            ₹${fare.toLocaleString("en-IN")}
+                        </p>
+
+                        <p class="muted">
+                            ${flight.seats} seats available
+                        </p>
+                    </div>
+
+                </div>
+
+                <br>
+
+                <button onclick="bookFlight(${flight.id})"
+                    ${flight.seats <= 0 ? "disabled" : ""}>
+                    ${flight.seats <= 0 ? "Sold Out" : "Book Flight"}
+                </button>
+
+            </div>
+        `;
+
+            }).join("");
+        }
+
+        // ==========================================
+        // 8. BOOK A FLIGHT
+        // ==========================================
+
+        function bookFlight(id) {
+
+            const flight = flights.find(f => f.id === id);
+
+            if (!flight || flight.seats <= 0) {
+                alert("No seats available.");
+                return;
+            }
+
+            const name = prompt("Enter passenger full name:");
+
+            if (!name || !name.trim()) {
+                alert("Passenger name is required.");
+                return;
+            }
+
+            const email = prompt("Enter passenger email:");
+
+            if (!email || !email.trim()) {
+                alert("Email address is required.");
+                return;
+            }
+
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!emailPattern.test(email.trim())) {
+                alert("Please enter a valid email address.");
+                return;
+            }
+
+            const cabin = $("cabin").value;
+            const travelDate = $("travelDate").value;
+
+            const fare = calculateFare(flight, cabin);
+
+            const reference =
+                "SKY" + Date.now().toString().slice(-8);
+
+            const paymentConfirmed = confirm(
+                "FLIGHT BOOKING DETAILS\n\n" +
+                "Flight: " + flight.number + "\n" +
+                "Passenger: " + name + "\n" +
+                "Route: " + flight.from + " to " + flight.to + "\n" +
+                "Date: " + travelDate + "\n" +
+                "Class: " + cabin + "\n" +
+                "Total Fare: ₹" + fare +
+                "\n\nConfirm demonstration payment?"
+            );
+
+            if (!paymentConfirmed) {
+                return;
+            }
+
+            // Reduce available seats
+            flight.seats--;
+
+            const booking = {
+                id: Date.now(),
+                reference: reference,
+                flightId: flight.id,
+                flightNumber: flight.number,
+                airline: flight.airline,
+                from: flight.from,
+                to: flight.to,
+                date: travelDate,
+                departure: flight.departure,
+                arrival: flight.arrival,
+                passenger: name.trim(),
+                email: email.trim(),
+                cabin: cabin,
+                fare: fare,
+                status: "Confirmed"
+            };
+
+            bookings.push(booking);
+
+            saveData();
+
+            alert(
+                "BOOKING SUCCESSFUL!\n\n" +
+                "Your Booking Reference: " + reference
+            );
+
+            showSection("tickets");
+            displayTickets();
+        }
+
+        // ==========================================
+        // 9. DISPLAY BOOKING HISTORY
+        // ==========================================
+
+        function displayTickets() {
+
+            if (bookings.length === 0) {
+
+                $("ticketList").innerHTML =
+                    "<p>No tickets booked yet.</p>";
+
+                return;
+            }
+
+            $("ticketList").innerHTML = bookings.map(booking => {
+
+                return `
+            <div class="ticket-card">
+
+                <div class="flight-top">
+
+                    <h3>
+                        ${escapeHTML(booking.airline)}
+                        - ${escapeHTML(booking.flightNumber)}
+                    </h3>
+
+                    <span class="badge">
+                        ${escapeHTML(booking.status)}
+                    </span>
+
+                </div>
+
+                <h2>
+                    ${escapeHTML(booking.from)}
+                    → ${escapeHTML(booking.to)}
+                </h2>
+
+                <p>
+                    <b>Passenger:</b>
+                    ${escapeHTML(booking.passenger)}
+                </p>
+
+                <p>
+                    <b>Email:</b>
+                    ${escapeHTML(booking.email)}
+                </p>
+
+                <p>
+                    <b>Travel Date:</b>
+                    ${escapeHTML(booking.date)}
+                </p>
+
+                <p>
+                    <b>Departure:</b>
+                    ${escapeHTML(booking.departure)}
+                    &nbsp; | &nbsp;
+                    <b>Arrival:</b>
+                    ${escapeHTML(booking.arrival)}
+                </p>
+
+                <p>
+                    <b>Cabin Class:</b>
+                    ${escapeHTML(booking.cabin)}
+                </p>
+
+                <p>
+                    <b>Booking Reference:</b>
+                    ${escapeHTML(booking.reference)}
+                </p>
+
+                <p>
+                    <b>Total Fare:</b>
+                    ₹${booking.fare.toLocaleString("en-IN")}
+                </p>
+
+                <br>
+
+                <button onclick="printTicket(${booking.id})">
+                    Print E-Ticket
+                </button>
+
+                ${booking.status === "Confirmed"
+                        ? `<br><br>
+                       <button class="danger"
+                           onclick="cancelBooking(${booking.id})">
+                           Cancel Ticket
+                       </button>`
+                        : ""
+                    }
+
+            </div>
+        `;
+
+            }).join("");
+        }
+
+        // ==========================================
+        // 10. PRINT E-TICKET
+        // ==========================================
+
+        function printTicket(id) {
+
+            const booking = bookings.find(b => b.id === id);
+
+            if (!booking) {
+                alert("Ticket not found.");
+                return;
+            }
+
+            const printWindow = window.open("", "_blank");
+
+            if (!printWindow) {
+                alert("Please allow pop-ups to print your ticket.");
+                return;
+            }
+
+            const e = escapeHTML;
+
+            printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>SkyBook E-Ticket</title>
+
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    padding: 35px;
+                }
+
+                .ticket {
+                    border: 2px dashed #2563eb;
+                    padding: 25px;
+                    border-radius: 12px;
+                }
+
+                h1 {
+                    color: #12345a;
+                }
+
+                p {
+                    margin: 12px 0;
+                }
+            </style>
+        </head>
+
+        <body>
+
+            <div class="ticket">
+
+                <h1>SKYBOOK E-TICKET</h1>
+
+                <hr>
+
+                <h2>${e(booking.airline)}
+                    - ${e(booking.flightNumber)}</h2>
+
+                <p><b>Booking Reference:</b>
+                    ${e(booking.reference)}</p>
+
+                <p><b>Passenger:</b>
+                    ${e(booking.passenger)}</p>
+
+                <p><b>From:</b> ${e(booking.from)}</p>
+
+                <p><b>To:</b> ${e(booking.to)}</p>
+
+                <p><b>Travel Date:</b> ${e(booking.date)}</p>
+
+                <p><b>Departure:</b>
+                    ${e(booking.departure)}</p>
+
+                <p><b>Arrival:</b>
+                    ${e(booking.arrival)}</p>
+
+                <p><b>Cabin Class:</b>
+                    ${e(booking.cabin)}</p>
+
+                <p><b>Fare:</b> ₹${booking.fare}</p>
+
+                <p><b>Status:</b> ${e(booking.status)}</p>
+
+                <hr>
+
+                <p>Thank you for choosing SkyBook.</p>
+
+            </div>
+
+        </body>
+        </html>
+    `);
+
+            printWindow.document.close();
+            printWindow.focus();
+
+            printWindow.onload = function () {
+                printWindow.print();
+            };
+        }
+
+        // ==========================================
+        // 11. CANCEL BOOKING
+        // ==========================================
+
+        function cancelBooking(id) {
+
+            const booking = bookings.find(b => b.id === id);
+
+            if (!booking || booking.status !== "Confirmed") {
+                alert("This ticket cannot be cancelled.");
+                return;
+            }
+
+            const confirmation = confirm(
+                "Are you sure you want to cancel booking " +
+                booking.reference + "?"
+            );
+
+            if (!confirmation) {
+                return;
+            }
+
+            booking.status = "Cancelled";
+
+            const flight = flights.find(
+                f => f.id === booking.flightId
+            );
+
+            if (flight) {
+                flight.seats++;
+            }
+
+            saveData();
+
+            displayTickets();
+
+            alert("Ticket cancelled successfully.");
+        }
+
+        // ==========================================
+        // 12. ADMIN - DISPLAY FLIGHTS
+        // ==========================================
+
+        function displayAdminFlights() {
+
+            if (flights.length === 0) {
+                $("adminList").innerHTML = "<p>No flights available.</p>";
+                return;
+            }
+
+            $("adminList").innerHTML = `
+
+        <h3>Flight Inventory</h3>
+
+        <table>
+
+            <tr>
+                <th>Flight</th>
+                <th>Route</th>
+                <th>Departure</th>
+                <th>Arrival</th>
+                <th>Fare</th>
+                <th>Seats</th>
+                <th>Action</th>
+            </tr>
+
+            ${flights.map(flight => `
+
+                <tr>
+
+                    <td>
+                        ${escapeHTML(flight.airline)}
+                        ${escapeHTML(flight.number)}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(flight.from)}
+                        → ${escapeHTML(flight.to)}
+                    </td>
+
+                    <td>${escapeHTML(flight.departure)}</td>
+
+                    <td>${escapeHTML(flight.arrival)}</td>
+
+                    <td>₹${flight.fare}</td>
+
+                    <td>${flight.seats}</td>
+
+                    <td>
+                        <button class="danger"
+                            onclick="deleteFlight(${flight.id})">
+                            Delete
+                        </button>
+                    </td>
+
+                </tr>
+
+            `).join("")}
+
+        </table>
+    `;
+        }
+
+        // ==========================================
+        // 13. ADMIN - ADD FLIGHT
+        // ==========================================
+
+        function addFlight() {
+
+            const flight = {
+
+                id: Date.now(),
+
+                airline: $("airline").value.trim(),
+
+                number: $("flightNumber").value.trim(),
+
+                from: $("newFrom").value.trim(),
+
+                to: $("newTo").value.trim(),
+
+                departure: $("departure").value,
+
+                arrival: $("arrival").value,
+
+                fare: Number($("fare").value),
+
+                seats: Number($("seats").value)
+
+            };
+
+            if (
+                !flight.airline ||
+                !flight.number ||
+                !flight.from ||
+                !flight.to ||
+                !flight.departure ||
+                !flight.arrival ||
+                !Number.isFinite(flight.fare) ||
+                !Number.isInteger(flight.seats) ||
+                flight.fare <= 0 ||
+                flight.seats <= 0
+            ) {
+
+                alert("Please enter all valid flight details.");
+                return;
+            }
+
+            if (flight.from.toLowerCase() === flight.to.toLowerCase()) {
+                alert("Origin and destination cannot be the same.");
+                return;
+            }
+
+            if (
+                flights.some(f =>
+                    f.number.toLowerCase() === flight.number.toLowerCase()
+                )
+            ) {
+
+                alert("This flight number already exists.");
+                return;
+            }
+
+            flights.push(flight);
+
+            saveData();
+
+            displayAdminFlights();
+            displayFlights();
+
+            alert("New flight added successfully.");
+
+            [
+                "airline",
+                "flightNumber",
+                "newFrom",
+                "newTo",
+                "departure",
+                "arrival",
+                "fare",
+                "seats"
+            ].forEach(id => $(id).value = "");
+
+        }
+
+        // ==========================================
+        // 14. ADMIN - DELETE FLIGHT
+        // ==========================================
+
+        function deleteFlight(id) {
+
+            const flight = flights.find(f => f.id === id);
+
+            if (!flight) {
+                return;
+            }
+
+            const hasActiveBookings = bookings.some(
+                b => b.flightId === id && b.status === "Confirmed"
+            );
+
+            if (hasActiveBookings) {
+                alert("Cannot delete this flight because confirmed bookings exist.");
+                return;
+            }
+
+            if (!confirm("Delete flight " + flight.number + "?")) {
+                return;
+            }
+
+            flights = flights.filter(f => f.id !== id);
+
+            saveData();
+
+            displayAdminFlights();
+            displayFlights();
+
+            alert("Flight deleted successfully.");
+
+        }
+
+        // ==========================================
+        // 15. CUSTOMER FEEDBACK
+        // ==========================================
+
+        function submitFeedback() {
+
+            const name = $("feedbackName").value.trim();
+
+            const message = $("feedbackText").value.trim();
+
+            if (!name || !message) {
+                alert("Please enter your name and feedback.");
+                return;
+            }
+
+            feedbacks.push({
+
+                id: Date.now(),
+
+                name: name,
+
+                message: message,
+
+                date: new Date().toLocaleDateString()
+
+            });
+
+            saveData();
+
+            $("feedbackName").value = "";
+            $("feedbackText").value = "";
+
+            displayFeedback();
+
+            alert("Thank you! Your feedback was submitted.");
+
+        }
+
+        // ==========================================
+        // 16. DISPLAY CUSTOMER FEEDBACK
+        // ==========================================
+
+        function displayFeedback() {
+
+            if (feedbacks.length === 0) {
+
+                $("feedbackList").innerHTML =
+                    "<p class='muted'>No feedback submitted yet.</p>";
+
+                return;
+            }
+
+            $("feedbackList").innerHTML = feedbacks.map(item => `
+
+        <div class="feedback-item">
+
+            <b>${escapeHTML(item.name)}</b>
+
+            <p>${escapeHTML(item.message)}</p>
+
+            <small class="muted">
+                ${escapeHTML(item.date)}
+            </small>
+
+        </div>
+
+    `).join("");
+
+        }
+
+        // ==========================================
+        // 17. NAVIGATION BETWEEN SECTIONS
+        // ==========================================
+
+        function showSection(sectionId) {
+
+            const sections = [
+                "flights",
+                "tickets",
+                "admin",
+                "feedback"
+            ];
+
+            sections.forEach(id => {
+
+                $(id).classList.toggle(
+                    "hidden",
+                    id !== sectionId
+                );
+
+            });
+
+            if (sectionId === "flights") {
+                displayFlights();
+            }
+
+            if (sectionId === "tickets") {
+                displayTickets();
+            }
+
+            if (sectionId === "admin") {
+                displayAdminFlights();
+            }
+
+            if (sectionId === "feedback") {
+                displayFeedback();
+            }
+
+        }
+
+        // ==========================================
+        // 18. INITIAL APPLICATION LOAD
+        // ==========================================
+
+        displayFlights();
+
+    </script>
+
+</body>
+
+</html>
