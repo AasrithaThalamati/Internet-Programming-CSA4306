@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RailConnect - Train Reservation</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f3f6fa;
+            color: #182235;
+            font: 15px Arial
+        }
+
+        header {
+            background: #15324f;
+            color: white;
+            padding: 22px 6%;
+            display: flex;
+            justify-content: space-between
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 28px auto;
+            padding: 0 18px
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #15324f, #2876a8);
+            color: white;
+            padding: 28px;
+            border-radius: 16px
+        }
+
+        .panel,
+        .train {
+            background: white;
+            padding: 18px;
+            border: 1px solid #dbe3ec;
+            border-radius: 13px;
+            margin: 16px 0
+        }
+
+        .form {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr) auto;
+            gap: 12px;
+            align-items: end
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 13px;
+            display: block;
+            margin-bottom: 6px
+        }
+
+        input,
+        select,
+        button {
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font: inherit;
+            width: 100%
+        }
+
+        button {
+            background: #1d6fa5;
+            color: white;
+            border: 0;
+            font-weight: bold;
+            cursor: pointer
+        }
+
+        .alt {
+            background: #e5f2fb;
+            color: #164e72
+        }
+
+        .danger {
+            background: #b91c1c
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 18px 0
+        }
+
+        .tabs button {
+            width: auto
+        }
+
+        .hidden {
+            display: none
+        }
+
+        .flex {
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap
+        }
+
+        .muted {
+            color: #64748b
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        td,
+        th {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0
+        }
+
+        .badge {
+            background: #dcfce7;
+            color: #166534;
+            padding: 5px 9px;
+            border-radius: 20px
+        }
+
+        .ticket {
+            border: 2px dashed #93c5fd;
+            padding: 18px;
+            border-radius: 12px;
+            background: #f8fbff
+        }
+
+        @media(max-width:700px) {
+            .form {
+                grid-template-columns: 1fr 1fr
+            }
+
+            header {
+                flex-wrap: wrap
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>🚆 RailConnect</h2>
+        <span>Passenger Reservation Portal</span>
+    </header>
+
+    <main>
+        <div class="hero">
+            <h1>Plan Your Journey by Rail</h1>
+            <p>Search trains, select a class and manage your PNR in one place.</p>
+        </div>
+
+        <div class="panel">
+            <div class="form">
+                <div>
+                    <label>From Station</label>
+                    <input id="from" value="Chennai">
+                </div>
+                <div>
+                    <label>To Station</label>
+                    <input id="to" value="Bengaluru">
+                </div>
+                <div>
+                    <label>Journey Date</label>
+                    <input id="date" type="date">
+                </div>
+                <button onclick="search()">Find Trains</button>
+            </div>
+            <p class="muted" id="msg"></p>
+        </div>
+
+        <div class="tabs">
+            <button class="alt" onclick="tab('trains')">Train Search</button>
+            <button class="alt" onclick="tab('pnr')">PNR Status</button>
+            <button class="alt" onclick="tab('history')">My Reservations</button>
+            <button class="alt" onclick="tab('admin')">Admin</button>
+        </div>
+
+        <section id="trains">
+            <div id="trainList"></div>
+        </section>
+
+        <section id="pnr" class="hidden">
+            <div class="panel">
+                <h2>Check PNR Status</h2>
+                <label>Enter PNR Number</label>
+                <input id="pnrInput" placeholder="Enter your PNR">
+                <button onclick="checkPNR()">Check Status</button>
+                <div id="pnrResult"></div>
+            </div>
+        </section>
+
+        <section id="history" class="hidden">
+            <div class="panel">
+                <h2>Reservation History</h2>
+                <div id="historyList"></div>
+            </div>
+        </section>
+
+        <section id="admin" class="hidden">
+            <div class="panel">
+                <h2>Admin - Train Management</h2>
+                <div id="adminList"></div>
+
+                <h3>Add New Train</h3>
+                <div class="form">
+                    <input id="num" placeholder="Train Number">
+                    <input id="name" placeholder="Train Name">
+                    <input id="route" placeholder="From → To">
+                    <input id="time" placeholder="Departure Time">
+                    <input id="fare" type="number" placeholder="Base Fare">
+                    <input id="seats" type="number" placeholder="Available Seats">
+                    <button onclick="addTrain()">Add Train</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const defaultTrains = [
+            {
+                num: "12601",
+                name: "Chennai Express",
+                from: "Chennai",
+                to: "Mumbai",
+                time: "17:30",
+                fare: 1200,
+                seats: 40
+            },
+            {
+                num: "12603",
+                name: "Hyderabad Express",
+                from: "Chennai",
+                to: "Hyderabad",
+                time: "16:45",
+                fare: 850,
+                seats: 35
+            },
+            {
+                num: "12609",
+                name: "Bengaluru Mail",
+                from: "Chennai",
+                to: "Bengaluru",
+                time: "22:10",
+                fare: 550,
+                seats: 45
+            }
+        ];
+
+        let trains = JSON.parse(localStorage.getItem("rcTrains")) || defaultTrains;
+        let records = JSON.parse(localStorage.getItem("rcRecords")) || [];
+
+        const $ = id => document.getElementById(id);
+
+        $("date").value = new Date(Date.now() + 86400000 * 3)
+            .toISOString().slice(0, 10);
+
+        function saveData() {
+            localStorage.setItem("rcTrains", JSON.stringify(trains));
+            localStorage.setItem("rcRecords", JSON.stringify(records));
+        }
+
+        function search() {
+            const from = $("from").value.trim();
+            const to = $("to").value.trim();
+
+            if (!from || !to || !$("date").value) {
+                alert("Please enter all journey details.");
+                return;
+            }
+
+            renderTrains();
+
+            $("msg").textContent =
+                "Results for " + from + " to " + to +
+                " on " + $("date").value;
+        }
+
+        function renderTrains() {
+            const from = $("from").value.trim().toLowerCase();
+            const to = $("to").value.trim().toLowerCase();
+
+            const results = trains.filter(t =>
+                t.from.toLowerCase() === from &&
+                t.to.toLowerCase() === to
+            );
+
+            if (results.length === 0) {
+                $("trainList").innerHTML =
+                    "<div class='panel'>No trains found. Try Chennai to Bengaluru, Mumbai or Hyderabad.</div>";
+                return;
+            }
+
+            $("trainList").innerHTML = results.map(t => `
+        <div class="train">
+            <div class="flex">
+                <div>
+                    <h3>${t.num} - ${t.name}</h3>
+                    <p>${t.from} → ${t.to}</p>
+                    <p>Departure: ${t.time}</p>
+                </div>
+                <div>
+                    <h3>₹${t.fare}</h3>
+                    <p>${t.seats} seats available</p>
+                </div>
+            </div>
+
+            <label>Travel Class</label>
+            <select id="class${t.num}">
+                <option value="Sleeper">Sleeper</option>
+                <option value="AC 3 Tier">AC 3 Tier</option>
+                <option value="AC 2 Tier">AC 2 Tier</option>
+                <option value="AC First Class">AC First Class</option>
+            </select>
+
+            <button onclick="reserve('${t.num}')">Book Ticket</button>
+        </div>
+    `).join("");
+        }
+
+        function reserve(num) {
+            const train = trains.find(t => t.num === num);
+            const travelClass = $("class" + num).value;
+
+            if (train.seats <= 0) {
+                alert("No seats available.");
+                return;
+            }
+
+            const passenger = prompt("Enter passenger full name:");
+            if (!passenger || !passenger.trim()) return;
+
+            const age = Number(prompt("Enter passenger age:"));
+
+            if (!Number.isInteger(age) || age < 1 || age > 120) {
+                alert("Enter a valid age.");
+                return;
+            }
+
+            const factors = {
+                "Sleeper": 1,
+                "AC 3 Tier": 1.6,
+                "AC 2 Tier": 2.2,
+                "AC First Class": 3
+            };
+
+            const fare = Math.round(train.fare * factors[travelClass]);
+
+            const pnr = "PNR" +
+                Math.floor(1000000 + Math.random() * 9000000);
+
+            if (!confirm("Confirm booking for ₹" + fare + "?")) {
+                return;
+            }
+
+            train.seats--;
+
+            records.push({
+                pnr: pnr,
+                train: num + " " + train.name,
+                trainNumber: num,
+                route: train.from + " → " + train.to,
+                date: $("date").value,
+                passenger: passenger.trim(),
+                age: age,
+                travelClass: travelClass,
+                fare: fare,
+                status: "Confirmed"
+            });
+
+            saveData();
+
+            alert("Reservation successful!\nYour PNR: " + pnr);
+
+            tab("history");
+        }
+
+        function checkPNR() {
+            const pnr = $("pnrInput").value.trim().toUpperCase();
+
+            const record = records.find(r => r.pnr === pnr);
+
+            if (!record) {
+                $("pnrResult").innerHTML =
+                    "<p>PNR not found. Please check the number.</p>";
+                return;
+            }
+
+            $("pnrResult").innerHTML = `
+        <div class="ticket">
+            <h3>Reservation Status:
+                <span class="badge">${record.status}</span>
+            </h3>
+            <p><b>PNR:</b> ${record.pnr}</p>
+            <p><b>Train:</b> ${record.train}</p>
+            <p><b>Route:</b> ${record.route}</p>
+            <p><b>Journey Date:</b> ${record.date}</p>
+            <p><b>Passenger:</b> ${record.passenger}</p>
+            <p><b>Class:</b> ${record.travelClass}</p>
+            <p><b>Fare:</b> ₹${record.fare}</p>
+            ${record.status === "Confirmed"
+                    ? `<button class="danger" onclick="cancelPNR('${record.pnr}')">Cancel Ticket</button>`
+                    : ""
+                }
+        </div>
+    `;
+        }
+
+        function cancelPNR(pnr) {
+            const record = records.find(r => r.pnr === pnr);
+
+            if (!record || record.status !== "Confirmed") {
+                alert("This ticket cannot be cancelled.");
+                return;
+            }
+
+            if (!confirm("Are you sure you want to cancel this ticket?")) {
+                return;
+            }
+
+            record.status = "Cancelled";
+
+            const train = trains.find(t => t.num === record.trainNumber);
+
+            if (train) {
+                train.seats++;
+            }
+
+            saveData();
+            checkPNR();
+            renderHistory();
+
+            alert("Ticket cancelled successfully.");
+        }
+
+        function renderHistory() {
+            if (records.length === 0) {
+                $("historyList").innerHTML = "No reservations yet.";
+                return;
+            }
+
+            $("historyList").innerHTML = `
+        <table>
+            <tr>
+                <th>PNR</th>
+                <th>Train / Route</th>
+                <th>Passenger</th>
+                <th>Class</th>
+                <th>Fare</th>
+                <th>Status</th>
+            </tr>
+
+            ${records.map(r => `
+                <tr>
+                    <td>${r.pnr}</td>
+                    <td>${r.train}<br>${r.route}<br>${r.date}</td>
+                    <td>${r.passenger}</td>
+                    <td>${r.travelClass}</td>
+                    <td>₹${r.fare}</td>
+                    <td>${r.status}</td>
+                </tr>
+            `).join("")}
+        </table>
+    `;
+        }
+
+        function renderAdmin() {
+            $("adminList").innerHTML = `
+        <table>
+            <tr>
+                <th>Train</th>
+                <th>Route</th>
+                <th>Departure</th>
+                <th>Fare</th>
+                <th>Seats</th>
+            </tr>
+
+            ${trains.map(t => `
+                <tr>
+                    <td>${t.num} - ${t.name}</td>
+                    <td>${t.from} → ${t.to}</td>
+                    <td>${t.time}</td>
+                    <td>₹${t.fare}</td>
+                    <td>${t.seats}</td>
+                </tr>
+            `).join("")}
+        </table>
+    `;
+        }
+
+        function addTrain() {
+            const route = $("route").value.split("→");
+
+            if (route.length !== 2) {
+                alert("Enter route in this format: Chennai → Bengaluru");
+                return;
+            }
+
+            const train = {
+                num: $("num").value.trim(),
+                name: $("name").value.trim(),
+                from: route[0].trim(),
+                to: route[1].trim(),
+                time: $("time").value.trim(),
+                fare: Number($("fare").value),
+                seats: Number($("seats").value)
+            };
+
+            if (
+                !train.num || !train.name || !train.from ||
+                !train.to || !train.time ||
+                train.fare <= 0 || train.seats <= 0
+            ) {
+                alert("Please enter valid train details.");
+                return;
+            }
+
+            if (trains.some(t => t.num === train.num)) {
+                alert("Train number already exists.");
+                return;
+            }
+
+            trains.push(train);
+            saveData();
+            renderAdmin();
+
+            alert("Train added successfully.");
+        }
+
+        function tab(id) {
+            ["trains", "pnr", "history", "admin"].forEach(section => {
+                $(section).classList.toggle("hidden", section !== id);
+            });
+
+            if (id === "trains") renderTrains();
+            if (id === "history") renderHistory();
+            if (id === "admin") renderAdmin();
+        }
+
+        renderTrains();
+    </script>
+</body>
+
+</html>
