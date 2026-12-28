@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StayEase | Hotel Booking</title>
+<style>
+:root{--navy:#14243a;--blue:#2563eb;--pale:#eff6ff;--ink:#172033;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;font:15px Arial,sans-serif;background:#f5f7fb;color:var(--ink)}
+header{background:var(--navy);color:white;padding:22px max(5%,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:24px}header span{color:#bfdbfe}
+main{max-width:1100px;margin:28px auto;padding:0 18px}.hero{background:linear-gradient(120deg,#17365d,#2563eb);color:white;border-radius:18px;padding:30px;margin-bottom:22px}
+.hero h2{font-size:30px;margin:0 0 8px}.panel,.card{background:white;border:1px solid #e2e8f0;border-radius:14px;padding:20px;box-shadow:0 5px 18px #0f172a0a}
+.search{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:12px;align-items:end}
+label{display:block;font-weight:700;font-size:13px;margin-bottom:7px}input,select,button{font:inherit;border-radius:8px;padding:11px;border:1px solid #cbd5e1;width:100%}
+button{background:var(--blue);color:white;border:0;font-weight:700;cursor:pointer}button.secondary{background:#eaf1ff;color:#1d4ed8}button.danger{background:#dc2626}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:18px 0}
+.room{border:1px solid #e2e8f0;border-radius:13px;overflow:hidden;background:white}.room .art{height:110px;background:linear-gradient(135deg,#bfdbfe,#dbeafe);display:grid;place-items:center;font-size:42px}.room .body{padding:16px}
+.price{font-size:23px;font-weight:800;color:#1d4ed8}.muted{color:var(--muted)}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+section{margin:24px 0}.hidden{display:none}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:11px;border-bottom:1px solid #e2e8f0}th{background:#f1f5f9}
+.notice{padding:12px;border-radius:9px;background:#ecfdf5;color:#166534;margin:12px 0}.error{background:#fef2f2;color:#991b1b}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button{width:auto}footer{text-align:center;color:var(--muted);padding:30px}
+@media(max-width:760px){.search{grid-template-columns:1fr 1fr}header{padding:18px;gap:12px;flex-wrap:wrap}.hero h2{font-size:24px}}
+</style></head>
+<body>
+<header><h1>StayEase <span>HOTELS</span></h1><div>Find your next comfortable stay</div></header>
+<main>
+<div class="hero"><h2>Stay somewhere you'll love.</h2><p>Compare rooms, check availability and reserve your stay.</p></div>
+<div class="panel">
+<h3>Search your stay</h3><div class="search">
+<div><label>Destination</label><input id="city" value="Chennai" placeholder="City or destination"></div>
+<div><label>Check-in</label><input id="in" type="date"></div>
+<div><label>Check-out</label><input id="out" type="date"></div>
+<div><label>Guests</label><select id="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+<button onclick="searchRooms()">Search</button></div><p id="message" class="muted"></p>
+</div>
+<div class="tabs"><button class="secondary" onclick="show('rooms')">Rooms</button><button class="secondary" onclick="show('bookings')">My bookings</button><button class="secondary" onclick="show('admin')">Admin</button><button class="secondary" onclick="show('info')">Hotel information</button></div>
+<section id="rooms"><h2>Available room categories</h2><div id="roomGrid" class="grid"></div></section>
+<section id="bookings" class="hidden"><div class="panel"><h2>My bookings</h2><div id="bookingList"></div></div></section>
+<section id="admin" class="hidden"><div class="panel"><h2>Administrator – room inventory</h2><p class="muted">Demo admin panel. Update quantity and nightly price.</p><div id="adminList"></div></div></section>
+<section id="info" class="hidden"><div class="panel"><h2>About StayEase</h2><p>StayEase is a demonstration hotel reservation portal. Contact: stay@example.com | +91 90000 00000.</p><h3>Frequently asked questions</h3><p><b>Can I change a booking?</b> Yes, up to three days before arrival.</p><p><b>Can I cancel?</b> Yes, up to three days before arrival in this demo.</p><h3>Privacy</h3><p>Demo data is stored only in this browser using localStorage.</p></div></section>
+</main><footer>StayEase · Internet Programming Lab demonstration</footer>
+<script>
+const initial=[{type:"Standard",price:2500,qty:8},{type:"Deluxe",price:3800,qty:6},{type:"Suite",price:6500,qty:3},{type:"Family",price:5200,qty:4}];
+let rooms=JSON.parse(localStorage.rooms||"null")||initial;
+let bookings=JSON.parse(localStorage.hotelBookings||"[]");
+const $=id=>document.getElementById(id);
+function save(){localStorage.rooms=JSON.stringify(rooms);localStorage.hotelBookings=JSON.stringify(bookings)}
+function dateDiff(a,b){return Math.round((new Date(b)-new Date(a))/86400000)}
+function searchRooms(){let a=$("in").value,b=$("out").value;if(!a||!b||dateDiff(a,b)<=0){$("message").textContent="Choose a valid check-in and check-out date.";return}renderRooms();$("message").textContent="Showing room categories for "+($("city").value||"your destination")+". Availability is checked against demo inventory."}
+function renderRooms(){let a=$("in").value,b=$("out").value,days=dateDiff(a,b);$("roomGrid").innerHTML=rooms.map((r,i)=>`<article class="room"><div class="art">🛏️</div><div class="body"><h3>${r.type} Room</h3><p class="muted">${r.qty} rooms in demo inventory · Breakfast available</p><p class="price">₹${r.price.toLocaleString("en-IN")} <small>/ night</small></p><button onclick="book(${i})">Book this room</button></div></article>`).join("")}
+function book(i){let a=$("in").value,b=$("out").value;if(!a||!b||dateDiff(a,b)<=0){alert("Select valid check-in and check-out dates first.");return}if(rooms[i].qty<1){alert("No demo inventory available.");return}let name=prompt("Enter guest name:");if(!name)return;let email=prompt("Enter email address:");if(!email)return;let days=dateDiff(a,b),id="HTL"+Date.now().toString().slice(-7);bookings.push({id,name,email,city:$("city").value,type:rooms[i].type,checkin:a,checkout:b,guests:$("guests").value,total:days*rooms[i].price,status:"Confirmed"});rooms[i].qty--;save();renderRooms();renderBookings();alert("Booking confirmed. Reference: "+id)}
+function renderBookings(){$("bookingList").innerHTML=bookings.length?`<table><tr><th>Reference</th><th>Guest / Room</th><th>Dates</th><th>Total</th><th>Status / Action</th></tr>${bookings.map((b,i)=>`<tr><td>${b.id}</td><td>${b.name}<br>${b.type}</td><td>${b.checkin} to ${b.checkout}</td><td>₹${b.total}</td><td>${b.status}<br><button class="secondary" onclick="changeBooking(${i})">Modify</button> <button class="danger" onclick="cancelBooking(${i})">Cancel</button></td></tr>`).join("")}</table>`:"No bookings yet."}
+function allowed(b){return dateDiff(new Date().toISOString().slice(0,10),b.checkin)>=3}
+function changeBooking(i){let b=bookings[i];if(!allowed(b)){alert("Changes are allowed at least 3 days before arrival.");return}let d=prompt("New check-out date (YYYY-MM-DD):",b.checkout);if(d&&dateDiff(b.checkin,d)>0){b.checkout=d;b.total=dateDiff(b.checkin,d)*(rooms.find(r=>r.type===b.type)?.price||0);save();renderBookings()}}
+function cancelBooking(i){let b=bookings[i];if(!allowed(b)){alert("Cancellation is allowed at least 3 days before arrival.");return}if(confirm("Cancel booking "+b.id+"?")){b.status="Cancelled";let r=rooms.find(x=>x.type===b.type);if(r)r.qty++;save();renderBookings();renderRooms()}}
+function renderAdmin(){$("adminList").innerHTML=rooms.map((r,i)=>`<div class="row" style="padding:12px 0;border-bottom:1px solid #ddd"><b>${r.type}</b><span>₹ <input id="p${i}" type="number" value="${r.price}" style="width:110px"> Qty <input id="q${i}" type="number" value="${r.qty}" style="width:75px"></span><button onclick="updateRoom(${i})" style="width:100px">Save</button></div>`).join("")}
+function updateRoom(i){rooms[i].price=Math.max(1,+$("p"+i).value);rooms[i].qty=Math.max(0,+$("q"+i).value);save();renderRooms();alert("Room details updated.")}
+function show(id){["rooms","bookings","admin","info"].forEach(x=>$(x).classList.toggle("hidden",x!==id));if(id==="bookings")renderBookings();if(id==="admin")renderAdmin()}
+$("in").value=new Date(Date.now()+86400000*7).toISOString().slice(0,10);$("out").value=new Date(Date.now()+86400000*9).toISOString().slice(0,10);renderRooms();
+</script></body></html>
